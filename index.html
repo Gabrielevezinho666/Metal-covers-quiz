@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Metal Cover Quiz</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --panel: #14171d;
+      --panel-2: #1b1f27;
+      --text: #f5f7fa;
+      --muted: #b7c0cd;
+      --accent: #d62828;
+      --accent-2: #f77f00;
+      --ok: #2a9d8f;
+      --warn: #ffb703;
+      --bad: #e63946;
+      --border: rgba(255,255,255,.08);
+      --shadow: 0 16px 40px rgba(0,0,0,.28);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(214,40,40,.16), transparent 30%),
+        linear-gradient(180deg, #090a0e 0%, #0b0c10 100%);
+      color: var(--text);
+    }
+
+    .wrap {
+      width: min(980px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 80px;
+    }
+
+    .hero {
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+      position: sticky;
+      top: 14px;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.8rem, 2vw + 1rem, 3rem);
+      line-height: 1.05;
+      letter-spacing: -.02em;
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      max-width: 70ch;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr .85fr;
+      gap: 18px;
+      align-items: start;
+      margin-top: 18px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: .88rem;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-size: .98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .16s ease, opacity .16s ease, filter .16s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+    }
+
+    .btn-secondary {
+      background: #232834;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-pass {
+      background: #2a2f3b;
+      color: #fff;
+      border: 1px solid var(--border);
+    }
+
+    .legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: .92rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-2);
+    }
+
+    #statusBar {
+      margin-top: 18px;
+      height: 10px;
+      background: rgba(255,255,255,.06);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    #statusFill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width .3s ease;
+    }
+
+    #gameArea {
+      margin-top: 26px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .card-top {
+      padding: 16px 18px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .round-tag {
+      display: inline-flex;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    .cover-wrap {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .cover-frame {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #090a0e;
+      position: relative;
+    }
+
+    .cover-image {
+      width: 100%;
+      height: 100%;
+      background-size: 340%;
+      background-repeat: no-repeat;
+      background-position: center;
+      transition: filter .3s ease, transform .3s ease, background-size .3s ease;
+      filter: saturate(.98) contrast(1.02);
+      transform: scale(1.02);
+    }
+
+    .cover-image.revealed {
+      background-size: cover;
+      transform: scale(1);
+    }
+
+    .cover-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(135deg, rgba(0,0,0,.18), rgba(0,0,0,.05)),
+        radial-gradient(circle at center, transparent 0 30%, rgba(0,0,0,.45) 72%);
+      opacity: 1;
+      transition: opacity .3s ease;
+    }
+
+    .cover-overlay.revealed { opacity: .1; }
+
+    .play-panel {
+      display: grid;
+      gap: 14px;
+      align-content: start;
+      padding-top: 4px;
+    }
+
+    .play-title {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .hint {
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: .97rem;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      flex: 1 1 280px;
+      min-width: 0;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 16px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: rgba(247,127,0,.75);
+      box-shadow: 0 0 0 4px rgba(247,127,0,.12);
+    }
+
+    .msg {
+      min-height: 26px;
+      font-weight: 700;
+      font-size: .98rem;
+    }
+
+    .msg.ok { color: #7ae582; }
+    .msg.bad { color: #ff8fa3; }
+    .msg.warn { color: #ffd166; }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .meta .pill { color: #d7dce5; }
+
+    .result {
+      margin-top: 10px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      line-height: 1.55;
+      color: #dde3ec;
+    }
+
+    .footer-card {
+      padding: 24px;
+      text-align: center;
+    }
+
+    .score-big {
+      font-size: clamp(2.4rem, 4vw, 4rem);
+      font-weight: 900;
+      letter-spacing: -.03em;
+      margin: 4px 0 12px;
+    }
+
+    .small-note {
+      color: var(--muted);
+      line-height: 1.55;
+      max-width: 70ch;
+      margin: 0 auto;
+    }
+
+    .loading {
+      color: var(--muted);
+      padding: 18px 0 6px;
+      font-size: .98rem;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .controls { justify-content: flex-start; }
+      .cover-wrap { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr 1fr; }
+      .hero { position: static; }
+    }
+
+    @media (max-width: 560px) {
+      .wrap { width: min(100% - 20px, 980px); }
+      .hero { padding: 20px; border-radius: 22px; }
+      .stats { grid-template-columns: 1fr; }
+      .card-top { padding: 14px 14px 0; }
+      .cover-wrap { padding: 14px; }
+      .input-row > * { width: 100%; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Metal Cover Quiz</h1>
+      <p class="sub">
+        Adivinha o nome do álbum a partir de um recorte da capa.       </p>
+
+      <div class="hero-grid">
+        <div>
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-label">Capas jogadas</div>
+              <div class="stat-value" id="playedCount">0 / 50</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Acertos</div>
+              <div class="stat-value" id="correctCount">0</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Pontuação</div>
+              <div class="stat-value" id="scoreCount">0</div>
+            </div>
+          </div>
+
+          <div class="legend">
+            <span class="pill"><span class="dot"></span> 50 capas de álbuns metal conhecidos</span>
+            <span class="pill">Pode passar as que não souber</span>
+            <span class="pill">Resultado final no fim da 50.ª capa</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn-primary" id="startBtn">Começar jogo</button>
+          <button class="btn-secondary" id="restartBtn" disabled>Reiniciar</button>
+        </div>
+      </div>
+
+      <div id="statusBar" aria-hidden="true">
+        <div id="statusFill"></div>
+      </div>
+    </section>
+
+    <div id="loadingText" class="loading">A preparar as capas </div>
+    <main id="gameArea"></main>
+  </div>
+
+  <script>
+    const albumSeeds = [
+      { title: 'Master of Puppets', artist: 'Metallica', wiki: 'Master_of_Puppets', aliases: ['metallica master of puppets'] },
+      { title: 'Ride the Lightning', artist: 'Metallica', wiki: 'Ride_the_Lightning', aliases: ['metallica ride the lightning'] },
+      { title: '...And Justice for All', artist: 'Metallica', wiki: '...And_Justice_for_All_(album)', aliases: ['and justice for all', 'metallica and justice for all'] },
+      { title: 'Metallica', artist: 'Metallica', wiki: 'Metallica_(album)', aliases: ['the black album', 'black album', 'metallica black album'] },
+      { title: 'Kill \'Em All', artist: 'Metallica', wiki: 'Kill_%27Em_All', aliases: ['kill em all', 'metallica kill em all'] },
+
+      { title: 'Paranoid', artist: 'Black Sabbath', wiki: 'Paranoid_(album)', aliases: ['black sabbath paranoid'] },
+      { title: 'Master of Reality', artist: 'Black Sabbath', wiki: 'Master_of_Reality', aliases: ['black sabbath master of reality'] },
+      { title: 'Heaven and Hell', artist: 'Black Sabbath', wiki: 'Heaven_and_Hell_(Black_Sabbath_album)', aliases: ['black sabbath heaven and hell'] },
+      { title: 'Black Sabbath', artist: 'Black Sabbath', wiki: 'Black_Sabbath_(album)', aliases: ['black sabbath self titled', 'black sabbath black sabbath'] },
+      { title: 'Sabotage', artist: 'Black Sabbath', wiki: 'Sabotage_(Black_Sabbath_album)', aliases: ['black sabbath sabotage'] },
+
+      { title: 'The Number of the Beast', artist: 'Iron Maiden', wiki: 'The_Number_of_the_Beast_(album)', aliases: ['iron maiden the number of the beast'] },
+      { title: 'Powerslave', artist: 'Iron Maiden', wiki: 'Powerslave', aliases: ['iron maiden powerslave'] },
+      { title: 'Piece of Mind', artist: 'Iron Maiden', wiki: 'Piece_of_Mind', aliases: ['iron maiden piece of mind'] },
+      { title: 'Somewhere in Time', artist: 'Iron Maiden', wiki: 'Somewhere_in_Time_(album)', aliases: ['iron maiden somewhere in time'] },
+      { title: 'Seventh Son of a Seventh Son', artist: 'Iron Maiden', wiki: 'Seventh_Son_of_a_Seventh_Son', aliases: ['iron maiden seventh son of a seventh son'] },
+
+      { title: 'Rust in Peace', artist: 'Megadeth', wiki: 'Rust_in_Peace', aliases: ['megadeth rust in peace'] },
+      { title: 'Peace Sells... but Who\'s Buying?', artist: 'Megadeth', wiki: 'Peace_Sells..._but_Who%27s_Buying%3F', aliases: ['peace sells', 'peace sells but whos buying', 'megadeth peace sells'] },
+      { title: 'Countdown to Extinction', artist: 'Megadeth', wiki: 'Countdown_to_Extinction', aliases: ['megadeth countdown to extinction'] },
+      { title: 'Youthanasia', artist: 'Megadeth', wiki: 'Youthanasia', aliases: ['megadeth youthanasia'] },
+      { title: 'So Far, So Good... So What!', artist: 'Megadeth', wiki: 'So_Far,_So_Good..._So_What!', aliases: ['so far so good so what', 'megadeth so far so good so what'] },
+
+      { title: 'Reign in Blood', artist: 'Slayer', wiki: 'Reign_in_Blood', aliases: ['slayer reign in blood'] },
+      { title: 'South of Heaven', artist: 'Slayer', wiki: 'South_of_Heaven', aliases: ['slayer south of heaven'] },
+      { title: 'Seasons in the Abyss', artist: 'Slayer', wiki: 'Seasons_in_the_Abyss', aliases: ['slayer seasons in the abyss'] },
+      { title: 'Hell Awaits', artist: 'Slayer', wiki: 'Hell_Awaits', aliases: ['slayer hell awaits'] },
+      { title: 'Show No Mercy', artist: 'Slayer', wiki: 'Show_No_Mercy', aliases: ['slayer show no mercy'] },
+
+      { title: 'Vulgar Display of Power', artist: 'Pantera', wiki: 'Vulgar_Display_of_Power', aliases: ['pantera vulgar display of power'] },
+      { title: 'Cowboys from Hell', artist: 'Pantera', wiki: 'Cowboys_from_Hell', aliases: ['pantera cowboys from hell'] },
+      { title: 'Far Beyond Driven', artist: 'Pantera', wiki: 'Far_Beyond_Driven', aliases: ['pantera far beyond driven'] },
+      { title: 'The Great Southern Trendkill', artist: 'Pantera', wiki: 'The_Great_Southern_Trendkill', aliases: ['pantera the great southern trendkill', 'great southern trendkill'] },
+      { title: 'Reinventing the Steel', artist: 'Pantera', wiki: 'Reinventing_the_Steel', aliases: ['pantera reinventing the steel'] },
+
+      { title: 'British Steel', artist: 'Judas Priest', wiki: 'British_Steel', aliases: ['judas priest british steel'] },
+      { title: 'Painkiller', artist: 'Judas Priest', wiki: 'Painkiller_(Judas_Priest_album)', aliases: ['judas priest painkiller'] },
+      { title: 'Screaming for Vengeance', artist: 'Judas Priest', wiki: 'Screaming_for_Vengeance', aliases: ['judas priest screaming for vengeance'] },
+      { title: 'Defenders of the Faith', artist: 'Judas Priest', wiki: 'Defenders_of_the_Faith', aliases: ['judas priest defenders of the faith'] },
+      { title: 'Sad Wings of Destiny', artist: 'Judas Priest', wiki: 'Sad_Wings_of_Destiny', aliases: ['judas priest sad wings of destiny'] },
+
+      { title: 'Diary of a Madman', artist: 'Ozzy Osbourne', wiki: 'Diary_of_a_Madman_(album)', aliases: ['ozzy diary of a madman', 'diary of a madman'] },
+      { title: 'Blizzard of Ozz', artist: 'Ozzy Osbourne', wiki: 'Blizzard_of_Ozz', aliases: ['ozzy blizzard of ozz', 'blizzard of ozz'] },
+      { title: 'No More Tears', artist: 'Ozzy Osbourne', wiki: 'No_More_Tears_(album)', aliases: ['ozzy no more tears', 'no more tears'] },
+      { title: 'Bark at the Moon', artist: 'Ozzy Osbourne', wiki: 'Bark_at_the_Moon', aliases: ['ozzy bark at the moon', 'bark at the moon'] },
+      { title: 'The Ultimate Sin', artist: 'Ozzy Osbourne', wiki: 'The_Ultimate_Sin', aliases: ['ozzy the ultimate sin', 'ultimate sin'] },
+
+      { title: 'Ace of Spades', artist: 'Motörhead', wiki: 'Ace_of_Spades_(album)', aliases: ['motorhead ace of spades', 'motörhead ace of spades'] },
+      { title: 'Overkill', artist: 'Motörhead', wiki: 'Overkill_(Mot%C3%B6rhead_album)', aliases: ['motorhead overkill', 'motörhead overkill'] },
+      { title: 'Bomber', artist: 'Motörhead', wiki: 'Bomber_(Mot%C3%B6rhead_album)', aliases: ['motorhead bomber', 'motörhead bomber'] },
+      { title: 'Inferno', artist: 'Motörhead', wiki: 'Inferno_(Mot%C3%B6rhead_album)', aliases: ['motorhead inferno', 'motörhead inferno'] },
+      { title: 'Orgasmatron', artist: 'Motörhead', wiki: 'Orgasmatron_(album)', aliases: ['motorhead orgasmatron', 'motörhead orgasmatron'] },
+
+      { title: 'Arise', artist: 'Sepultura', wiki: 'Arise_(album)', aliases: ['sepultura arise'] },
+      { title: 'Beneath the Remains', artist: 'Sepultura', wiki: 'Beneath_the_Remains', aliases: ['sepultura beneath the remains'] },
+      { title: 'The New Order', artist: 'Testament', wiki: 'The_New_Order_(album)', aliases: ['testament the new order'] },
+      { title: 'Symbolic', artist: 'Death', wiki: 'Symbolic_(album)', aliases: ['death symbolic'] },
+      { title: 'Leprosy', artist: 'Death', wiki: 'Leprosy_(album)', aliases: ['death leprosy'] },
+
+      { title: 'Human', artist: 'Death', wiki: 'Human_(Death_album)', aliases: ['death human'] },
+      { title: 'Pleasure to Kill', artist: 'Kreator', wiki: 'Pleasure_to_Kill', aliases: ['kreator pleasure to kill'] },
+      { title: 'Bonded by Blood', artist: 'Exodus', wiki: 'Bonded_by_Blood', aliases: ['exodus bonded by blood'] },
+      { title: 'Seven Churches', artist: 'Possessed', wiki: 'Seven_Churches', aliases: ['possessed seven churches'] },
+      { title: 'Cause of Death', artist: 'Obituary', wiki: 'Cause_of_Death_(album)', aliases: ['obituary cause of death'] }
+    ];
+
+    const TOTAL_ROUNDS = 50;
+    const state = {
+      started: false,
+      loading: true,
+      albums: [],
+      currentIndex: 0,
+      correct: 0,
+      score: 0,
+      finished: false
+    };
+
+    const gameArea = document.getElementById('gameArea');
+    const loadingText = document.getElementById('loadingText');
+    const playedCount = document.getElementById('playedCount');
+    const correctCount = document.getElementById('correctCount');
+    const scoreCount = document.getElementById('scoreCount');
+    const statusFill = document.getElementById('statusFill');
+    const startBtn = document.getElementById('startBtn');
+    const restartBtn = document.getElementById('restartBtn');
+
+    function normalizeText(value) {
+      return (value || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/&/g, ' and ')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .replace(/\b(album|the|a)\b/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length;
+      const n = b.length;
+      if (!m) return n;
+      if (!n) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    function isAcceptedAnswer(input, album) {
+      const guess = normalizeText(input);
+      if (!guess) return false;
+
+      const accepted = [album.title, ...(album.aliases || [])]
+        .map(normalizeText)
+        .filter(Boolean);
+
+      return accepted.some(ans => {
+        if (guess === ans) return true;
+        if (guess.length >= 6 && (ans.includes(guess) || guess.includes(ans))) return true;
+        const distance = levenshtein(guess, ans);
+        const maxLen = Math.max(guess.length, ans.length);
+        return maxLen > 0 && distance / maxLen <= 0.18;
+      });
+    }
+
+    function shuffle(list) {
+      const cloned = [...list];
+      for (let i = cloned.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cloned[i], cloned[j]] = [cloned[j], cloned[i]];
+      }
+      return cloned;
+    }
+
+    function updateHeader() {
+      playedCount.textContent = `${Math.min(state.currentIndex, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      correctCount.textContent = String(state.correct);
+      scoreCount.textContent = String(state.score);
+      statusFill.style.width = `${(Math.min(state.currentIndex, TOTAL_ROUNDS) / TOTAL_ROUNDS) * 100}%`;
+    }
+
+    async function fetchAlbumThumb(seed) {
+  if (seed.imageUrl) {
+    return seed;
+  }
+
+  const endpoint = `https://en.wikipedia.org/api/rest_v1/page/summary/${seed.wiki}`;
+  try {
+    const res = await fetch(endpoint, { headers: { accept: 'application/json' } });
+    if (!res.ok) throw new Error('Resumo não disponível');
+    const data = await res.json();
+    const imageUrl = data.originalimage?.source || data.thumbnail?.source || '';
+    if (!imageUrl) throw new Error('Sem imagem');
+    return { ...seed, imageUrl };
+  } catch (error) {
+    console.warn(`Falha ao carregar capa: ${seed.title}`, error);
+    return null;
+  }
+}
+    async function prepareAlbums() {
+      loadingText.textContent = 'A preparar as capas a partir da Wikipédia…';
+      const loaded = await Promise.all(albumSeeds.map(fetchAlbumThumb));
+      const valid = loaded.filter(Boolean).slice(0, TOTAL_ROUNDS);
+      state.albums = shuffle(valid);
+      state.loading = false;
+
+      if (state.albums.length < TOTAL_ROUNDS) {
+        loadingText.textContent = `Foram carregadas ${state.albums.length} capas válidas. O jogo foi ajustado automaticamente.`;
+      } else {
+        loadingText.textContent = 'Capas prontas. Podes começar.';
+      }
+
+      playedCount.textContent = `0 / ${state.albums.length}`;
+      startBtn.disabled = false;
+    }
+
+    function getCropStyle(roundIndex) {
+      const safePositions = [
+        '35% 38%',
+        '50% 40%',
+        '65% 38%',
+        '38% 50%',
+        '50% 50%',
+        '62% 50%',
+        '35% 62%',
+        '50% 60%',
+        '65% 62%',
+        '44% 46%'
+      ];
+      return safePositions[roundIndex % safePositions.length];
+    }
+
+    function createRoundCard(album, roundIndex) {
+      const card = document.createElement('section');
+      card.className = 'card';
+      card.id = `round-${roundIndex + 1}`;
+
+      const cropPosition = getCropStyle(roundIndex);
+      card.innerHTML = `
+        <div class="card-top">
+          <span class="round-tag">Capa ${roundIndex + 1} de ${state.albums.length}</span>
+          <span class="round-tag">Escreve o título do álbum</span>
+        </div>
+        <div class="cover-wrap">
+          <div class="cover-frame">
+            <div class="cover-image" style="background-image:url('${album.imageUrl}'); background-position:${cropPosition};"></div>
+            <div class="cover-overlay"></div>
+          </div>
+          <div class="play-panel">
+            <h2 class="play-title">Que álbum é este?</h2>
+            <div class="hint">Observa o recorte da capa. Escreve o nome do álbum ou passa para a próxima.</div>
+            <div class="input-row">
+              <input type="text" placeholder="Escreve aqui o nome do álbum" aria-label="Nome do álbum" />
+              <button class="btn-primary">Confirmar</button>
+              <button class="btn-pass">Passar</button>
+            </div>
+            <div class="msg"></div>
+            <div class="meta">
+              <span class="pill">Imagem carregada da Wikipédia</span>
+            </div>
+            <div class="result" hidden></div>
+          </div>
+        </div>
+      `;
+
+      const input = card.querySelector('input');
+      const confirmBtn = card.querySelector('.btn-primary');
+      const passBtn = card.querySelector('.btn-pass');
+      const msg = card.querySelector('.msg');
+      const result = card.querySelector('.result');
+      const image = card.querySelector('.cover-image');
+      const overlay = card.querySelector('.cover-overlay');
+
+      const lockRound = () => {
+        input.disabled = true;
+        confirmBtn.disabled = true;
+        passBtn.disabled = true;
+        image.classList.add('revealed');
+        overlay.classList.add('revealed');
+      };
+
+      const revealResult = (text, tone, showLink = true) => {
+        msg.className = `msg ${tone}`;
+        msg.textContent = text;
+        result.hidden = false;
+        result.innerHTML = `
+          <strong>Resposta:</strong> ${album.title}<br>
+          ${showLink ? `<strong>Endereço da imagem:</strong><br>
+          <a href="${album.imageUrl}" target="_blank" rel="noopener noreferrer" style="color:#ffd166; word-break:break-all;">${album.imageUrl}</a>` : ``}
+        `;
+      };
+
+      const proceed = () => {
+        state.currentIndex += 1;
+        updateHeader();
+        if (state.currentIndex < state.albums.length) {
+          renderNextRound();
+        } else {
+          renderFinalScore();
+        }
+      };
+
+      confirmBtn.addEventListener('click', () => {
+        const guess = input.value.trim();
+        if (!guess) {
+          msg.className = 'msg warn';
+          msg.textContent = 'Escreve um nome de álbum, ou usa “Passar”.';
+          return;
+        }
+
+        lockRound();
+        const ok = isAcceptedAnswer(guess, album);
+        if (ok) {
+          state.correct += 1;
+          state.score += 1;
+          revealResult('Certo. Boa!', 'ok', false);
+        } else {
+          revealResult('Não foi desta. Segue para a próxima.', 'bad', true);
+        }
+        updateHeader();
+        setTimeout(proceed, 950);
+      });
+
+      passBtn.addEventListener('click', () => {
+        lockRound();
+        revealResult('Passaste esta capa.', 'warn');
+        setTimeout(proceed, 900);
+      });
+
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') confirmBtn.click();
+      });
+
+      return card;
+    }
+
+    function renderNextRound() {
+      const album = state.albums[state.currentIndex];
+      if (!album) return;
+      const card = createRoundCard(album, state.currentIndex);
+      gameArea.appendChild(card);
+      setTimeout(() => {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const input = card.querySelector('input');
+        if (input) input.focus();
+      }, 120);
+    }
+
+    function renderFinalScore() {
+      state.finished = true;
+      const final = document.createElement('section');
+      final.className = 'card';
+      final.innerHTML = `
+        <div class="footer-card">
+          <div class="round-tag">Fim do jogo</div>
+          <div class="score-big">${state.score} / ${state.albums.length}</div>
+          <p class="small-note">
+            Acertaste <strong>${state.correct}</strong> álbuns em <strong>${state.albums.length}</strong> capas. Podes reiniciar para jogar novamente com a ordem baralhada.
+          </p>
+        </div>
+      `;
+      gameArea.appendChild(final);
+      restartBtn.disabled = false;
+      setTimeout(() => final.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+    }
+
+    function startGame() {
+      if (state.loading || state.started || !state.albums.length) return;
+      state.started = true;
+      state.finished = false;
+      state.currentIndex = 0;
+      state.correct = 0;
+      state.score = 0;
+      gameArea.innerHTML = '';
+      loadingText.textContent = 'Jogo em curso.';
+      startBtn.disabled = true;
+      restartBtn.disabled = false;
+
+      const hero = document.querySelector('.hero');
+      if (hero) hero.style.display = 'none';
+
+      updateHeader();
+      renderNextRound();
+    }
+
+    function restartGame() {
+      state.albums = shuffle(state.albums);
+      state.started = false;
+      state.finished = false;
+      state.currentIndex = 0;
+      state.correct = 0;
+      state.score = 0;
+      gameArea.innerHTML = '';
+      updateHeader();
+      startBtn.disabled = false;
+      restartBtn.disabled = true;
+      loadingText.textContent = 'Capas prontas. Podes começar outra vez.';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    startBtn.addEventListener('click', startGame);
+    restartBtn.addEventListener('click', restartGame);
+
+    updateHeader();
+    startBtn.disabled = true;
+    prepareAlbums();
+  </script>
+</body>
+</html>
